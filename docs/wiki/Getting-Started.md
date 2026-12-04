@@ -23,10 +23,10 @@ Slicer is the primary point of contact. If delegation is unavailable, Slicer sho
 
 Use **Chat: Open Customizations** in VS Code to inspect the shared instructions and the role-specific agent definitions:
 
-- [Shared instructions](../../.github/copilot-instructions.md)
-- [Slicer](../../.github/agents/slicer.agent.md)
-- [Executor](../../.github/agents/executor.agent.md)
-- [Validator](../../.github/agents/validator.agent.md)
+- [Shared instructions](https://github.com/iMoonlight/the-b-team/blob/main/.github/copilot-instructions.md)
+- [Slicer](https://github.com/iMoonlight/the-b-team/blob/main/.github/agents/slicer.agent.md)
+- [Executor](https://github.com/iMoonlight/the-b-team/blob/main/.github/agents/executor.agent.md)
+- [Validator](https://github.com/iMoonlight/the-b-team/blob/main/.github/agents/validator.agent.md)
 
 ## Local notes
 

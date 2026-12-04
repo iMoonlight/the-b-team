@@ -9,4 +9,4 @@ The B Team is a set of workspace custom agents for Copilot in VS Code. Slicer le
 - [Agent roles](Agent-Roles.md) — responsibilities and handoffs for Slicer, Executor, and Validator.
 - [Using the template](Using-the-Template.md) — keep agent configuration in the template and remove it from generated projects.
 
-For the project overview and the full getting-started prompt, see the [README](../../README.md).
+For the project overview and the full getting-started prompt, see the [README](https://github.com/iMoonlight/the-b-team/blob/main/README.md).
