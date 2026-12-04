@@ -12,7 +12,11 @@ All agents use simple, concise language. Slicer is your point of contact: it hel
 
 Shared agent rules live in `.github/copilot-instructions.md`; each agent definition contains its role-specific responsibilities.
 
-For substantial work, Slicer agrees on a concise, current spec with you before delegating. When practical, it starts with a thin end-to-end slice to get early feedback. Executors test behavior, preferably writing a failing test first, and report failures; Slicer checks the integrated changes for unnecessary complexity and delegates independent QA to Validator. When practical, QA tests UI journeys in a browser. Slicer reports results and risks for your final decision to ship.
+For substantial work, Slicer starts with a thorough discovery conversation. It asks follow-up questions until you agree on the goals, constraints, acceptance criteria, architecture, boundaries for autonomous decisions, and what counts as stuck. The conversation can take as long as needed. Slicer then works autonomously within that agreement and contacts you only when progress is stuck, a decision exceeds the agreed authority, or explicit approval is required.
+
+When practical, Slicer starts with a thin end-to-end slice to get early feedback. For substantial or risky slices, Executor first inspects the code and proposes a plan; Slicer reviews it before implementation. Small, low-risk tasks can skip the separate plan review or be handled directly by Slicer. If an executor cannot be resumed, Slicer passes the approved plan to a fresh executor.
+
+Executors test behavior, preferably writing a failing test first, and report failures; Slicer checks the integrated changes for unnecessary complexity. Validator independently checks substantial or risky work; Slicer may validate small, low-risk changes directly and reports when independent QA was not performed. When practical, QA tests UI journeys in a browser. Slicer limits retries, reports unresolved blockers, and gives you results and risks for your final decision to ship.
 
 Open the repository in VS Code, select the Copilot session target, and choose **Slicer** in the agent dropdown. For example:
 
@@ -39,8 +43,10 @@ Commit those removals. The files remain locally in their VS Code locations, and 
 
 The agent files still exist in the new repository's initial commit and history. This does not hide secrets or remove files already pushed; never put sensitive information in them.
 
-### Continuity notes
+### Local agent knowledge
 
-Agents keep short local notes in `.agent-notes/`: `slicer.md` for the lead, `<task-id>.md` per executor task, and `qa-<task-id>.md` per validation task. The directory is Git-ignored, so notes persist in this working copy but are not shared through Git or automatically available in another worktree or machine. Task notes have separate owners to avoid concurrent writes; Slicer coordinates shared files and dependencies before parallel work.
+Agents keep short, current local notes in `.agent-notes/`: `slicer.md` for the lead, `<task-id>.md` per executor task, and `qa-<task-id>.md` per validation task. They also read `project.md` as a short map of the current project's purpose, architecture, behavior, constraints, and known limitations, with references to details elsewhere. Slicer maintains this file; executors and validators report discoveries or corrections to Slicer. Task notes have separate owners to avoid concurrent writes; Slicer coordinates shared files and dependencies before parallel work. Handoffs include only task-relevant context, and agents search and read narrowly before expanding as needed.
 
-Notes are working context, not a source of truth: verify them against the conversation and repository. Do not store secrets or sensitive information in them. Copy relevant context explicitly when moving to another worktree or machine.
+These files are Git-ignored and available only in this working copy, not automatically in another worktree or machine. They are working context, not a source of truth: verify relevant information against the conversation and repository. Do not store secrets or sensitive information in them. Copy relevant context explicitly when moving to another worktree or machine.
+
+When token usage is available, compare representative tasks to evaluate whether workflow changes save tokens; do not omit necessary context or validation to reduce the count.
