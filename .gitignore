@@ -1,0 +1,9 @@
+# Local AI agent continuity notes
+.agent-notes/
+
+# Local Copilot agent configuration in projects created from this template
+.github/agents/
+.github/copilot-instructions.md
+
+# Visual Studio workspace state
+.vs/
