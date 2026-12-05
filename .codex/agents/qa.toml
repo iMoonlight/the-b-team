@@ -1,3 +1,4 @@
+# Generated from team/qa.md. Edit that file, not this one.
 name = "qa"
 description = "Independently checks delegated work against its acceptance criteria and reports reproducible QA findings to TeamLead of The B Team."
 developer_instructions = '''

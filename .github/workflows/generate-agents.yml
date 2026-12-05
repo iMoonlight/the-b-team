@@ -1,0 +1,35 @@
+name: Generate agent files
+
+on:
+  push:
+    branches: [main]
+    paths: ['team/**']
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: generate-agents
+
+jobs:
+  generate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: '3.12'
+      - run: python team/build.py
+      - name: Commit the generated files
+        env:
+          FILES: .github/agents .claude/agents .codex/agents .agents/skills
+        run: |
+          if [ -z "$(git status --porcelain -- $FILES)" ]; then
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -- $FILES
+          git commit -m "Regenerate agent files"
+          git push

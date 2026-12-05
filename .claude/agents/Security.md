@@ -1,4 +1,5 @@
 ---
+# Generated from team/security.md. Edit that file, not this one.
 name: Security
 description: "Advises TeamLead of The B Team on security risks, mitigations, and security checks. Read-only."
 tools: Read, Grep, Glob

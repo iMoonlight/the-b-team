@@ -1,4 +1,5 @@
 ---
+# Generated from team/teamlead.md. Edit that file, not this one.
 name: TeamLead
 description: "Team lead of The B Team. Guides the owner through discovery, then plans, delegates, reviews, and validates the agreed work. Use only when the owner asks for TeamLead or The B Team."
 target: github-copilot

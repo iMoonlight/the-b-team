@@ -33,11 +33,15 @@ In VS Code, use **Chat: Open Customizations** to inspect the Copilot agents. In 
 
 ## Changing the agents
 
-The ready-to-use agent files for GitHub Copilot, Claude Code, and Codex are tracked in this repository. Edit the files for the tool you use:
+The agent files for GitHub Copilot, Claude Code, and Codex are generated from one source in `team/`. The generated files are tracked in this repository, so you do not need to generate anything to use the agents.
 
-- GitHub Copilot: `.github/agents/`
-- Claude Code: `.claude/agents/`
-- Codex: `.codex/agents/` and `.agents/skills/`
+To change an agent:
+
+1. Edit `team/<agent>.md` (the prompt and the settings for each tool) or `team/shared/*.md` (the rules that several agents share).
+2. Open a pull request with only the `team/` changes. Do not edit the generated files.
+3. After the merge, the **Generate agent files** workflow regenerates the agent files and commits them to `main`.
+
+A maintainer can also start the workflow from the **Actions** tab, for example after someone edited a generated file directly. To see the result before you open a pull request, run `python team/build.py` (Python 3.11 or later). This step is optional.
 
 ## Choose a mode
 
@@ -85,7 +89,7 @@ Then run this from the project's root:
 git rm -r --cached -- .github/agents .claude/agents .codex/agents .agents/skills/teamlead
 ```
 
-Commit those removals. The files remain locally, and `.gitignore` prevents them from being re-added. Keep these ignore rules in the new project. Replace this README with your project's own documentation.
+Commit those removals. The files remain locally, and `.gitignore` prevents them from being re-added. Keep these ignore rules in the new project. Also delete `.github/workflows/generate-agents.yml`, because the workflow cannot commit ignored files. Replace this README with your project's own documentation.
 
 The agent files still exist in the new repository's initial commit and history. This does not hide secrets or remove files already pushed; never put sensitive information in them.
 

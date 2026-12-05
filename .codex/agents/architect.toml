@@ -1,3 +1,4 @@
+# Generated from team/architect.md. Edit that file, not this one.
 name = "architect"
 description = "Advises TeamLead of The B Team on architecture, alternatives, and technical risks. Read-only."
 features.shell_tool = false
