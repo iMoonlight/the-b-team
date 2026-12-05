@@ -6,6 +6,7 @@ The B Team is a set of workspace custom agents for **Copilot in VS Code**. Its g
 
 - **Slicer** leads discovery, coordinates work, reviews changes, and communicates with you.
 - **Architect** advises Slicer on architecture, alternatives, and technical risks.
+- **Guard** advises Slicer on security risks, mitigations, and focused security checks.
 - **Executor** plans and implements a bounded slice. Slicer can invoke multiple executors for independent work.
 - **Validator** independently checks work against its acceptance criteria and reports findings to Slicer.
 
@@ -30,11 +31,11 @@ Slicer asks you to choose a mode at the start of discovery. You can switch at an
 - **Simple:** You focus on the product and its users. Slicer explains necessary technical choices in plain language and recommends a direction; no software development experience is required.
 - **Advanced:** You can direct both product and architecture. Slicer discusses technical choices at your level, and Architect advises on your direction.
 
-For substantial or architecturally significant work, Slicer consults Architect in either mode and brings its advice to you. You remain in control of product direction and agree on the team's decision boundaries. If Architect cannot be consulted, Slicer reports the limitation.
+For substantial or architecturally significant work, Slicer consults Architect in either mode and brings its advice to you. For security-sensitive work, Slicer consults Guard to identify risks, mitigations, and security checks; this complements, but does not replace, Validator's independent QA. You remain in control of product direction and agree on the team's decision boundaries. If an adviser cannot be consulted, Slicer reports the limitation.
 
 ## How it works
 
-1. **Discover:** Slicer establishes your mode and, for substantial work, consults Architect as needed and asks questions until you agree on goals, constraints, architecture, acceptance criteria, autonomy boundaries, and what counts as stuck. This can take as long as needed.
+1. **Discover:** Slicer establishes your mode and, for substantial work, consults Architect as needed. For security-sensitive work, Slicer also consults Guard. Slicer asks questions until you agree on goals, constraints, architecture, acceptance criteria, autonomy boundaries, and what counts as stuck. This can take as long as needed.
 2. **Plan:** Slicer breaks the work into vertical slices, starting with a thin end-to-end slice when practical. For substantial or risky slices, Executor inspects the code and proposes a plan for Slicer to review before implementation.
 3. **Implement and review:** Executors implement and test their slices, preferably writing a failing test first. Slicer reviews the actual changes, coordinates fixes, and integrates the results. If an executor cannot be resumed, Slicer passes the approved plan to a fresh executor.
 4. **Validate:** Validator independently checks substantial or risky work. For small, low-risk changes, Slicer may skip a separate plan review or handle and validate the work directly; it reports when independent QA was not performed. UI journeys are tested in a browser when practical.
@@ -62,7 +63,9 @@ The agent files still exist in the new repository's initial commit and history. 
 
 ## Project context and handoffs
 
-Agents keep task and decision state in the conversation and self-contained handoffs, not local note files. Slicer supplies enough context for agents that cannot see the full conversation. Durable, verified project knowledge belongs in relevant project documentation; agents verify it against the repository before relying on it.
+For implementation work, Slicer maintains a concise local handoff in `.agent-notes/handoff.md` so a future session can recover the goals, decisions, status, validation, blockers, and next steps. Slicer reads it when starting project work and verifies it against the conversation and repository. The folder is Git-ignored and is not shared automatically across machines or worktrees; never put secrets or sensitive information there.
+
+Slicer also supplies self-contained context to delegated agents. Durable, verified project knowledge belongs in relevant project documentation, not just the local handoff.
 
 When token usage is available, compare representative tasks to evaluate whether workflow changes save tokens; do not omit necessary context or validation to reduce the count.
 
