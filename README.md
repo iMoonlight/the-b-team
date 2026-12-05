@@ -11,6 +11,10 @@ The B Team is a set of workspace custom agents for **Copilot in VS Code**. Its g
 
 Each agent's instructions and working rules live in its file in `.github/agents/`.
 
+## Wiki
+
+Browse the [project wiki](docs/wiki/Home.md) for setup instructions, the team workflow, agent roles, and template guidance.
+
 ## Getting started
 
 Open the repository in VS Code, select the Copilot session target, and choose **Slicer** in the agent dropdown. For example:
