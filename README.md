@@ -33,7 +33,9 @@ In VS Code, use **Chat: Open Customizations** to inspect the Copilot agents. In 
 
 ## Changing the agents
 
-Edit the sources in `team/`, never the generated files:
+The `team/` directory contains sources used to develop this workflow. It is
+git-ignored and is not included in the template. When developing the workflow,
+edit these sources, never the generated files:
 
 - `team/<agent>.md` holds each agent's prompt and its settings for each tool.
 - `team/shared/` holds the rules that several agents share. A `<!-- include: name -->` line inserts them.
@@ -69,7 +71,9 @@ After you agree on the direction, TeamLead works autonomously within those bound
 
 ## Using this repository as a template
 
-The template must track `team/` and the generated agent files so GitHub can copy them. When creating the template's first commit, stage the files:
+The template tracks the generated agent files so GitHub can copy them. The
+`team/` directory is only for workflow development and is not shipped with the
+template. When creating the template's first commit, stage the generated files:
 
 ```shell
 git add .

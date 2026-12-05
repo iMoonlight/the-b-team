@@ -3,3 +3,6 @@
 
 # Local agent handoffs
 .agent-notes/
+
+# Workflow development sources
+team/
