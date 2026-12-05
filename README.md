@@ -2,29 +2,49 @@
 
 *When you don't have the money, but the work still needs to get done.*
 
-The B Team is a set of workspace custom agents for **Copilot in VS Code** and **Claude Code**. Its goal is to agree on the work with you first, then carry it out with minimal intervention.
+The B Team is a set of project agents for **GitHub Copilot**, **Claude Code**, and **Codex**. Its goal is to agree on the work with you first, then carry it out with minimal intervention.
 
 - **TeamLead** leads discovery, coordinates work, reviews changes, and communicates with you.
-- **Architect** advises TeamLead on architecture, alternatives, and technical risks.
-- **Security** advises TeamLead on security risks, mitigations, and focused security checks.
+- **Architect** advises TeamLead on architecture, alternatives, and technical risks. It is read-only.
+- **Security** advises TeamLead on security risks, mitigations, and focused security checks. It is read-only.
 - **Developer** plans and implements a bounded slice. TeamLead can invoke multiple developers for independent work.
-- **QA** independently checks work against its acceptance criteria and reports findings to TeamLead.
-
-Shared workflow rules live in `AGENTS.md`. Role-specific instructions live in `.github/agents/`. Claude Code uses wrappers in `.claude/agents/` that read both files; keep all three paths together.
+- **QA** independently checks work against its acceptance criteria and reports findings to TeamLead. It does not edit code.
 
 ## Getting started
 
-For Copilot, open the repository in VS Code, select the Copilot session target, and choose **TeamLead** in the agent dropdown. For Claude Code, start it from the project root with:
-
-```shell
-claude --agent TeamLead
-```
-
-For example, ask TeamLead:
+Start TeamLead in your tool, then describe the work. For example:
 
 > Help me define the product and architecture. Ask me questions until we agree on the requirements and autonomy boundaries, then implement the work.
 
-In VS Code, use **Chat: Open Customizations** to inspect the Copilot agents. In Claude Code, use `/agents` to inspect available agents. Claude must be allowed to read `AGENTS.md` and `.github/agents/`. Check the conversation's tool activity to confirm that subagents actually ran; availability and parallel execution depend on your environment. If delegation is unavailable, TeamLead reports it and can work directly where appropriate.
+| Tool | How to start TeamLead | Agent files |
+|---|---|---|
+| GitHub Copilot (VS Code) | Select the Copilot session target, then choose **TeamLead** in the agent dropdown. | `.github/agents/*.agent.md` |
+| Claude Code | Run `claude --agent TeamLead` from the project root. | `.claude/agents/*.md` |
+| Codex | Type `$teamlead` (or pick it from `/skills`) and add your request. | `.agents/skills/teamlead/SKILL.md` and `.codex/agents/*.toml` |
+
+In VS Code, use **Chat: Open Customizations** to inspect the Copilot agents. In Claude Code, use `/agents`. Check the conversation's tool activity to confirm that subagents actually ran. If delegation is not available, TeamLead reports it and can work directly where appropriate.
+
+### Differences between the tools
+
+- **Read-only advisers.** Copilot and Claude Code enforce the tool limits in each agent file. Codex applies one sandbox to the whole session, so a Codex agent file cannot make an agent read-only. The Codex files turn off the shell for Architect and Security, but their read-only rule otherwise depends on the prompt.
+- **Continuing a Developer.** Claude Code can continue a finished subagent, so Developer keeps its context from planning to implementation. In Copilot, and in Codex as far as its docs say, TeamLead starts a new Developer with the approved plan.
+- **Browser checks.** QA tests UI journeys only when a browser tool is available. Claude Code and Codex need a browser MCP server for this.
+- **Duplicate agents in VS Code.** VS Code also reads `.claude/agents/`. You may see each agent twice in the VS Code agent list. Choose the Copilot version.
+
+## Changing the agents
+
+Edit the sources in `team/`, never the generated files:
+
+- `team/<agent>.md` holds each agent's prompt and its settings for each tool.
+- `team/shared/` holds the rules that several agents share. A `<!-- include: name -->` line inserts them.
+
+Then regenerate the files:
+
+```shell
+uv run team/build.py
+```
+
+Each generated file contains every rule that its agent needs. No agent depends on reading another file at runtime. The `Agent files` workflow runs `uv run team/build.py --check` and fails when a generated file is out of date.
 
 ## Choose a mode
 
@@ -37,29 +57,44 @@ For substantial or architecturally significant work, TeamLead consults Architect
 
 ## How it works
 
-1. **Discover:** TeamLead establishes your mode and, for substantial work, consults Architect as needed. For security-sensitive work, TeamLead also consults Security. TeamLead asks questions until you agree on goals, constraints, architecture, acceptance criteria, autonomy boundaries, and what counts as stuck. This can take as long as needed.
-2. **Plan:** TeamLead breaks the work into vertical slices, starting with a thin end-to-end slice when practical. For substantial or risky slices, Developer inspects the code and proposes a plan for TeamLead to review before implementation.
-3. **Implement and review:** Developers implement and test their slices, preferably writing a failing test first. TeamLead reviews the actual changes, coordinates fixes, and integrates the results. If a developer cannot be resumed, TeamLead passes the approved plan to a fresh developer.
-4. **Validate:** QA independently checks substantial or risky work. For small, low-risk changes, TeamLead may skip a separate plan review or handle and validate the work directly; it reports when independent QA was not performed. UI journeys are tested in a browser when practical.
+1. **Discover:** TeamLead establishes your mode. It consults Architect when the work changes components, data models, public interfaces, dependencies, or cross-module patterns. It consults Security for security-sensitive work. TeamLead asks questions until you agree on goals, constraints, architecture, acceptance criteria, autonomy boundaries, and what counts as stuck. This can take as long as needed.
+2. **Plan:** TeamLead breaks the work into vertical slices, starting with a thin end-to-end slice when practical. For risky slices, Developer inspects the code and proposes a plan for TeamLead to review before implementation.
+3. **Implement and review:** Developers implement and test their slices, preferably writing a failing test first. TeamLead reviews the actual changes, coordinates fixes, and integrates the results.
+4. **Validate:** QA independently checks risky work. TeamLead may validate small changes directly; it reports when independent QA was not done. UI journeys are tested in a browser when a browser tool is available.
 5. **Report:** TeamLead provides results, risks, and unverified behavior. When a target environment matters, it reports target verification separately from local checks. You decide whether to ship; agents do not commit or push unless explicitly requested.
 
-After you agree on the direction, TeamLead works autonomously within those boundaries. It limits retries and contacts you when progress is stuck, a decision exceeds its authority, or explicit approval is required. Automation depends on the available environment; check results and limitations in the final report.
+A change is **risky** when it touches a security-sensitive area, changes a public interface, data format, or migration, adds or upgrades a dependency, or changes more than 3 files outside tests. You can agree on extra thresholds during discovery.
+
+After you agree on the direction, TeamLead works autonomously within those boundaries. It makes at most 3 fix attempts per issue and contacts you when progress is stuck, a decision exceeds its authority, or explicit approval is required. Check results and limitations in the final report.
 
 ## Using this repository as a template
 
-The template must track `AGENTS.md` and both agent directories so GitHub can copy them. When creating the template's first commit, stage the files:
+The template must track `team/` and the generated agent files so GitHub can copy them. When creating the template's first commit, stage the files:
 
 ```shell
 git add .
 ```
 
-After creating a project from the GitHub template, if you want to keep the workflow files locally without tracking them, add `AGENTS.md`, `.github/agents/`, and `.claude/agents/` to the project's `.gitignore`, then run this from the project's root:
+The B Team does not use the root `AGENTS.md` or `CLAUDE.md`. These files stay free for your project's own instructions.
 
-```shell
-git rm -r --cached -- AGENTS.md .github/agents .claude/agents
+After creating a project from the GitHub template, you can keep the agent files locally without tracking them. Other people who clone the project then do not get the agents. Add these paths to the project's `.gitignore`:
+
+```gitignore
+team/
+.github/agents/
+.github/workflows/agents.yml
+.claude/agents/
+.codex/agents/
+.agents/skills/teamlead/
 ```
 
-Commit those removals. The files remain locally in their original locations, and `.gitignore` prevents them from being re-added. Keep all workflow ignore rules in the new project. Replace this README with your project's own documentation.
+Then run this from the project's root:
+
+```shell
+git rm -r --cached -- team .github/agents .github/workflows/agents.yml .claude/agents .codex/agents .agents/skills/teamlead
+```
+
+Commit those removals. The files remain locally, and `.gitignore` prevents them from being re-added. Keep these ignore rules in the new project. Replace this README with your project's own documentation.
 
 The agent files still exist in the new repository's initial commit and history. This does not hide secrets or remove files already pushed; never put sensitive information in them.
 
