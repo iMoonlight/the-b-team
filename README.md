@@ -29,7 +29,7 @@ In VS Code, use **Chat: Open Customizations** to inspect the Copilot agents. In 
 - **Read-only advisers.** Copilot and Claude Code enforce the tool limits in each agent file. Codex applies one sandbox to the whole session, so a Codex agent file cannot make an agent read-only. The Codex files turn off the shell for Architect and Security, but their read-only rule otherwise depends on the prompt.
 - **Continuing a Developer.** Claude Code can continue a finished subagent, so Developer keeps its context from planning to implementation. In Copilot, and in Codex as far as its docs say, TeamLead starts a new Developer with the approved plan.
 - **Browser checks.** QA tests UI journeys only when a browser tool is available. Claude Code and Codex need a browser MCP server for this.
-- **Duplicate agents in VS Code.** VS Code also reads `.claude/agents/`. You may see each agent twice in the VS Code agent list. Choose the Copilot version.
+- **Claude agents in VS Code.** By default, VS Code also reads `.claude/agents/`. Then TeamLead appears twice in the agent list, and the helper agents appear too. `.vscode/settings.json` turns this off with `"chat.agentFilesLocations": { ".claude/agents": false }`. Keep this setting in projects made from the template.
 
 ## Changing the agents
 
