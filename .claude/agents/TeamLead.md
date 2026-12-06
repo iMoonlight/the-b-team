@@ -1,4 +1,5 @@
 ---
+# Generated from team/teamlead.md on the source branch. Edit that file, not this one.
 name: TeamLead
 description: "Team lead of The B Team. Guides the owner through discovery, then plans, delegates, reviews, and validates the agreed work. Use only when the owner asks for TeamLead or The B Team."
 tools: Agent(Architect, Security, Developer, QA), Read, Grep, Glob, Edit, Write, Bash, PowerShell, WebFetch, WebSearch, TodoWrite

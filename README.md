@@ -33,7 +33,7 @@ In VS Code, use **Chat: Open Customizations** to inspect the Copilot agents. In 
 
 ## Changing the agents
 
-The ready-to-use agent files for GitHub Copilot, Claude Code, and Codex are tracked in this repository. Edit the files for the tool you use:
+The ready-to-use agent files for GitHub Copilot, Claude Code, and Codex are tracked in this repository. In a project made from the template, edit the files for the tool you use directly:
 
 - GitHub Copilot: `.github/agents/`
 - Claude Code: `.claude/agents/`
@@ -62,7 +62,7 @@ After you agree on the direction, TeamLead works autonomously within those bound
 
 ## Using this repository as a template
 
-GitHub copies every tracked file in this repository into projects created from the template. The platform-specific agent files are ready to use. When creating the template's first commit, stage the files:
+GitHub copies every tracked file in this repository into projects created from the template. The platform-specific agent files are ready to use. Do not select **Include all branches**: it also copies the `source` branch and its workflow, which your project does not need. When creating the template's first commit, stage the files:
 
 ```shell
 git add .
@@ -106,3 +106,7 @@ These are workflow principles, not a claim of ASD-STE100 compliance or a require
 To evaluate a workflow change, choose representative tasks and define expected outcomes and regression checks before comparing the old and new instructions. Run comparable trials, record the instructions and environment used, outcomes, failures, and any available cost or timing data. Include failure and escalation cases, not only happy paths. Report untested behavior and avoid claiming improvement from a single successful run. Keep project-specific lessons local unless their broader scope is verified and approved.
 
 ECC's [review guidance](https://github.com/affaan-m/ecc/blob/main/agents/code-reviewer.md), [verification guidance](https://github.com/affaan-m/ecc/blob/main/skills/verification-loop/SKILL.md), and [evaluation approach](https://github.com/affaan-m/ecc/blob/main/skills/eval-harness/SKILL.md) provide further ideas. Its Copilot support is capability-limited, so do not assume its Claude-specific hooks or commands work in VS Code Copilot.
+
+## Contributing
+
+The `main` branch is generated from the [`source`](https://github.com/iMoonlight/the-b-team/tree/source) branch, and each publish overwrites it. To change The B Team, open a pull request against `source`, not `main`. See [CONTRIBUTING.md](https://github.com/iMoonlight/the-b-team/blob/source/CONTRIBUTING.md) on that branch.

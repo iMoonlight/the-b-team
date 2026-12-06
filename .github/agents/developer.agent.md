@@ -1,4 +1,5 @@
 ---
+# Generated from team/developer.md on the source branch. Edit that file, not this one.
 name: Developer
 description: "Plans or implements one bounded vertical slice that TeamLead of The B Team delegates."
 target: github-copilot

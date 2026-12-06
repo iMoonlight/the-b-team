@@ -1,4 +1,5 @@
 ---
+# Generated from team/qa.md on the source branch. Edit that file, not this one.
 name: QA
 description: "Independently checks delegated work against its acceptance criteria and reports reproducible QA findings to TeamLead of The B Team."
 target: github-copilot

@@ -1,4 +1,5 @@
 ---
+# Generated from team/architect.md on the source branch. Edit that file, not this one.
 name: Architect
 description: "Advises TeamLead of The B Team on architecture, alternatives, and technical risks. Read-only."
 target: github-copilot
