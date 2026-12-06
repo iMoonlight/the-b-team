@@ -5,6 +5,7 @@
 The B Team is a set of project agents for **GitHub Copilot**, **Claude Code**, and **Codex**. Its goal is to agree on the work with you first, then carry it out with minimal intervention.
 
 - **TeamLead** leads discovery, coordinates work, reviews changes, and communicates with you.
+- **Explorer** searches the codebase for TeamLead and returns short findings with file locations. It is read-only and runs on a low-cost model where the tool allows it.
 - **Architect** advises TeamLead on architecture, alternatives, and technical risks. It is read-only.
 - **Security** advises TeamLead on security risks, mitigations, and focused security checks. It is read-only.
 - **Developer** plans and implements a bounded slice. TeamLead can invoke multiple developers for independent work.
@@ -26,10 +27,31 @@ In VS Code, use **Chat: Open Customizations** to inspect the Copilot agents. In 
 
 ### Differences between the tools
 
-- **Read-only advisers.** Copilot and Claude Code enforce the tool limits in each agent file. Codex applies one sandbox to the whole session, so a Codex agent file cannot make an agent read-only. The Codex files turn off the shell for Architect and Security, but their read-only rule otherwise depends on the prompt.
+- **Read-only advisers.** Copilot and Claude Code enforce the tool limits in each agent file. Codex applies one sandbox to the whole session, so a Codex agent file cannot make an agent read-only. The Codex files turn off the shell for Explorer, Architect, and Security, but their read-only rule otherwise depends on the prompt.
 - **Continuing a Developer.** Claude Code can continue a finished subagent, so Developer keeps its context from planning to implementation. In Copilot, and in Codex as far as its docs say, TeamLead starts a new Developer with the approved plan.
 - **Browser checks.** QA tests UI journeys only when a browser tool is available. Claude Code and Codex need a browser MCP server for this.
 - **Claude agents in VS Code.** By default, VS Code also reads `.claude/agents/`. Then TeamLead appears twice in the agent list, and the helper agents appear too. `.vscode/settings.json` turns this off with `"chat.agentFilesLocations": { ".claude/agents": false }`. Keep this setting in projects made from the template.
+
+### Models
+
+TeamLead runs on the model of your session. Only Explorer sets its own model: `haiku` in Claude Code and `gpt-6-luna` in Codex. In Copilot, Explorer uses the session model. The other agents set no model. By default, Claude Code and Codex then run them on the model of the session that starts them, and Copilot uses the selected model.
+
+This table recommends a model tier for each role. Use it when you choose your session model or set a model in an agent file.
+
+| Role | Recommended tier | Reason |
+|---|---|---|
+| TeamLead | Strongest available | It leads discovery, planning, review, and integration. Its mistakes spread to every other role. |
+| Architect | Strong | Weak design advice costs more than the model saves. |
+| Security | Strong | A missed risk is expensive, and TeamLead consults Security only for sensitive work. |
+| Developer | Mid; strong for risky slices | It works on a bounded slice, and TeamLead reviews the result. |
+| QA | Mid | It runs checks and reports evidence. It does not design solutions. |
+| Explorer | Low-cost | It only searches and reports facts. TeamLead checks the findings that a risky decision depends on. |
+
+To set a model for an agent, add a `model` field to its file:
+
+- Claude Code: `.claude/agents/<Agent>.md`, for example `model: sonnet`.
+- Codex: `.codex/agents/<agent>.toml`, for example `model = "<model ID>"`.
+- Copilot: `.github/agents/<agent>.agent.md`. Use the model ID that the editor suggests when you type in the `model` field.
 
 ## Changing the agents
 
