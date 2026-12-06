@@ -29,12 +29,12 @@ jobs:
           git add -A
           {
             echo "## Changes to main"
-            echo '```diff'
+            echo '````diff'
             git diff --cached
-            echo '```'
+            echo '````'
           } >> "$GITHUB_STEP_SUMMARY"
       - name: Publish
-        if: github.event_name != 'pull_request'
+        if: github.ref == 'refs/heads/source'
         working-directory: published
         run: |
           if git diff --cached --quiet; then

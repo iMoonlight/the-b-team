@@ -40,7 +40,7 @@ docs/source-branch-design.md   this design doc
 |---|---|
 | PR to `source` | Builds `out/` and fails on any error. Writes the diff against `main` to the job summary, so reviewers see the generated result. It pushes nothing, so fork PRs work too. |
 | Push to `source` | Builds `out/`, replaces the full content of `main` with it, and commits `Publish source@<sha>`. Pushes only if something changed. |
-| `gh workflow run publish.yml --ref source` | Same as a push. Use it to publish again without a change. |
+| `gh workflow run publish.yml --ref source` | Same as a push. Use it to publish again without a change. A run on any other ref only writes the job summary and does not publish. |
 
 The workflow uses `GITHUB_TOKEN` with `permissions: contents: write`, and a `concurrency` group so that runs do not overlap. Pushes made with `GITHUB_TOKEN` do not start new runs, so the bot cannot loop.
 
@@ -86,7 +86,7 @@ A private sandbox repository under a user account had the same default token set
 
 1. Create `source` as an orphan branch with one initial commit.
 2. Open a PR against `source` with `team/`, `template/` (the current `main` files), the workflow, and `CONTRIBUTING.md`.
-3. Before the merge, check the job summary: `main` gets one notice line in each generated file and the contributor line in the README. Nothing else on `main` changes.
+3. Before the merge, check the job summary: `main` gets one notice line in each generated file and the 3 README changes in "Documentation changes in this PR". Nothing else on `main` changes.
 4. Merge. The first run publishes `main`.
 
 ## Limits and open points

@@ -28,8 +28,17 @@ def load(agent_id: str) -> tuple[dict, str]:
     text = read(TEAM / f"{agent_id}.md")
     if not text.startswith("+++\n"):
         sys.exit(f"team/{agent_id}.md: the file must start with a +++ metadata block")
+    if "\n+++\n" not in text[4:]:
+        sys.exit(f"team/{agent_id}.md: the +++ metadata block has no closing +++ line")
     meta_text, body = text[4:].split("\n+++\n", 1)
-    body = INCLUDE.sub(lambda m: read(TEAM / "shared" / f"{m.group(1)}.md").strip(), body)
+
+    def include(match: re.Match) -> str:
+        path = TEAM / "shared" / f"{match.group(1)}.md"
+        if not path.is_file():
+            sys.exit(f"team/{agent_id}.md: team/shared/{path.name} does not exist")
+        return read(path).strip()
+
+    body = INCLUDE.sub(include, body)
     return tomllib.loads(meta_text), body.strip() + "\n"
 
 
