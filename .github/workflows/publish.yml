@@ -1,0 +1,47 @@
+name: Publish main
+
+on:
+  push:
+    branches: [source]
+  pull_request:
+    branches: [source]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: publish-${{ github.event.pull_request.number || 'main' }}
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - run: python team/build.py
+      - name: Compare with main
+        run: |
+          git fetch --depth=1 origin main
+          git worktree add published origin/main
+          cd published
+          git rm -rq --ignore-unmatch .
+          cp -a ../out/. .
+          git add -A
+          {
+            echo "## Changes to main"
+            echo '````diff'
+            git diff --cached
+            echo '````'
+          } >> "$GITHUB_STEP_SUMMARY"
+      - name: Publish
+        if: github.ref == 'refs/heads/source'
+        working-directory: published
+        run: |
+          if git diff --cached --quiet; then
+            echo "main is up to date."
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "Publish source@${GITHUB_SHA}"
+          git push origin HEAD:main
