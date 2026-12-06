@@ -1,0 +1,5 @@
+# Visual Studio workspace state
+.vs/
+
+# Local agent handoffs
+.agent-notes/
