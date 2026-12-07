@@ -8,7 +8,7 @@ on:
   workflow_dispatch:
 
 permissions:
-  contents: write
+  contents: read
 
 concurrency:
   group: publish-${{ github.event.pull_request.number || 'main' }}
@@ -18,7 +18,10 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
-      - run: python team/build.py
+        with:
+          ssh-key: ${{ github.ref == 'refs/heads/source' && github.event_name != 'pull_request' && secrets.PUBLISH_DEPLOY_KEY || '' }}
+      - name: Build
+        run: python team/build.py
       - name: Compare with main
         run: |
           git fetch --depth=1 origin main

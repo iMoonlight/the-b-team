@@ -103,12 +103,34 @@ def codex_agent(agent_id: str, meta: dict, body: str) -> str:
     return text
 
 
+def opencode(agent_id: str, meta: dict, body: str) -> str:
+    cfg = meta["opencode"]
+    lines = [
+        "# " + NOTICE.format(id=agent_id),
+        f"description: {json.dumps(meta['description'])}",
+        f"mode: {cfg['mode']}",
+    ]
+    permissions = cfg.get("permissions", [])
+    if permissions:
+        lines.append("permissions:")
+        for rule in permissions:
+            lines.extend(
+                [
+                    f"  - action: {rule['action']}",
+                    f"    resource: {json.dumps(rule['resource'])}",
+                    f"    effect: {rule['effect']}",
+                ]
+            )
+    return frontmatter(lines, body)
+
+
 def outputs() -> dict[Path, str]:
     files = {}
     for agent_id in AGENTS:
         meta, body = load(agent_id)
         files[OUT / ".github" / "agents" / f"{agent_id}.agent.md"] = copilot(agent_id, meta, body)
         files[OUT / ".claude" / "agents" / f"{meta['name']}.md"] = claude(agent_id, meta, body)
+        files[OUT / ".opencode" / "agents" / f"{agent_id}.md"] = opencode(agent_id, meta, body)
         if meta["codex"]["kind"] == "skill":
             files[OUT / ".agents" / "skills" / agent_id / "SKILL.md"] = codex_skill(agent_id, meta, body)
         else:

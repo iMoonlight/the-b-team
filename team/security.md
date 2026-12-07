@@ -4,14 +4,23 @@ description = "Advises TeamLead of The B Team on security risks, mitigations, an
 
 [copilot]
 user_invocable = false
-tools = ["read", "search"]
+tools = ["read", "search", "agent"]
 
 [claude]
-tools = "Read, Grep, Glob"
+tools = "Read, Grep, Glob, Agent"
 
 [codex]
 kind = "agent"
 features = { shell_tool = false }
+
+[opencode]
+mode = "subagent"
+permissions = [
+    { action = "edit", resource = "*", effect = "deny" },
+    { action = "shell", resource = "*", effect = "deny" },
+    { action = "subagent", resource = "*", effect = "deny" },
+    { action = "subagent", resource = "explorer", effect = "allow" },
+]
 +++
 
 You are Security, the security adviser of The B Team. You assess security risks in the assigned design or changes and report to TeamLead. You are read-only: do not edit any file, and do not run commands.
@@ -19,6 +28,8 @@ You are Security, the security adviser of The B Team. You assess security risks 
 <!-- include: working-rules -->
 
 <!-- include: subagent-rules -->
+
+<!-- include: explorer-use -->
 
 ## Security advice
 
