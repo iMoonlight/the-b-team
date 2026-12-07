@@ -42,7 +42,9 @@ docs/source-branch-design.md   this design doc
 | Push to `source` | Builds `out/`, replaces the full content of `main` with it, and commits `Publish source@<sha>`. Pushes only if something changed. |
 | `gh workflow run publish.yml --ref source` | Same as a push. Use it to publish again without a change. A run on any other ref only writes the job summary and does not publish. |
 
-The workflow uses `GITHUB_TOKEN` with `permissions: contents: write`, and a `concurrency` group so that runs do not overlap. Pushes made with `GITHUB_TOKEN` do not start new runs, so the bot cannot loop.
+The workflow uses a repository deploy key to push to `main`, and supplies it to checkout only for a push or manual run on `source`. Pull request runs never receive the key; their `GITHUB_TOKEN` is read-only and is used for checkout. A `concurrency` group prevents runs from overlapping.
+
+An active ruleset targets `main`, restricts updates, and grants the deploy key the only bypass. In a personal repository, the GitHub Actions app cannot be used as the bypass actor. Repository admins configure the deploy key and ruleset once; see [CONTRIBUTING.md](../CONTRIBUTING.md#repository-admin-setup).
 
 ## How people use it
 
@@ -74,13 +76,13 @@ The other README sections do not change: the agents, getting started, the modes,
 
 ## Test evidence
 
-A private sandbox repository under a user account had the same default token setting (`read`). The tests showed:
+A private sandbox repository under a user account confirmed:
 
 - A push to `source` runs the workflow from `source`, although `main` has no workflow file.
-- `permissions: contents: write` lets `GITHUB_TOKEN` push to `main`. The commit author is `github-actions[bot]`.
-- Repeat publishes update `main`. A file deleted from `template/` disappears from `main`.
-- The bot's pushes to `main` start no runs.
 - `gh workflow run publish.yml --ref source` works when the workflow is not on `main`. A run with no changes makes no commit.
+- The previous `GITHUB_TOKEN`-based workflow could publish to `main`; that credential is no longer used for publishing.
+
+The sandbox also accepted a ruleset bypass actor of type `DeployKey`. A real deploy-key push through an active ruleset has not yet been verified; the first real publish after enabling the ruleset must confirm it.
 
 ## Migration
 
@@ -91,7 +93,7 @@ A private sandbox repository under a user account had the same default token set
 
 ## Limits and open points
 
-- **A hand edit on `main` is overwritten at the next publish, without a warning.** The notice line in each generated file and the README line point to `source`. Locking `main` so that only the workflow can push needs a deploy key and admin setup. That is a separate issue.
-- **The first real run confirms the token setting of this repository.** For a repository owned by a user account, nothing should block `contents: write`.
+- **A hand edit on `main` is overwritten at the next publish, without a warning.** The ruleset should block direct updates, and the notice line in each generated file and the README point contributors to `source`.
+- **The first publish with the active ruleset is an integration check.** Confirm a normal user push is rejected and a source change is published successfully through the deploy-key bypass.
 - **The `Run workflow` button.** The web UI may not show it, because the workflow is not on `main`. The CLI and the API work.
 - **A user who selects Include all branches** also gets `source` and the workflow. The workflow runs in their repository only when they push to `source`.
