@@ -4,10 +4,10 @@ description = "Independently checks delegated work against its acceptance criter
 
 [copilot]
 user_invocable = false
-tools = ["read", "search", "execute", "web", "browser/*"]
+tools = ["read", "search", "execute", "web", "browser/*", "agent"]
 
 [claude]
-disallowed_tools = "Agent, Edit, Write, NotebookEdit"
+disallowed_tools = "Edit, Write, NotebookEdit"
 
 [codex]
 kind = "agent"
@@ -16,6 +16,8 @@ kind = "agent"
 mode = "subagent"
 permissions = [
     { action = "edit", resource = "*", effect = "deny" },
+    { action = "subagent", resource = "*", effect = "deny" },
+    { action = "subagent", resource = "explorer", effect = "allow" },
 ]
 +++
 
@@ -26,6 +28,8 @@ You are QA, the QA agent of The B Team. You check the delivered behavior against
 - When the task needs target-environment verification, report it separately from local checks. Local success does not prove target behavior. Do not access or change external target environments without authorization.
 
 <!-- include: subagent-rules -->
+
+<!-- include: explorer-use -->
 
 ## Validation
 

@@ -15,7 +15,7 @@ from pathlib import Path
 TEAM = Path(__file__).resolve().parent
 ROOT = TEAM.parent
 OUT = ROOT / "out"
-AGENTS = ["teamlead", "architect", "security", "developer", "qa"]
+AGENTS = ["teamlead", "explorer", "architect", "security", "developer", "qa"]
 NOTICE = "Generated from team/{id}.md on the source branch. Edit that file, not this one."
 INCLUDE = re.compile(r"^<!-- include: ([a-z-]+) -->$", re.MULTILINE)
 
@@ -71,6 +71,8 @@ def claude(agent_id: str, meta: dict, body: str) -> str:
         lines.append(f"tools: {cfg['tools']}")
     if "disallowed_tools" in cfg:
         lines.append(f"disallowedTools: {cfg['disallowed_tools']}")
+    if "model" in cfg:
+        lines.append(f"model: {cfg['model']}")
     return frontmatter(lines, body)
 
 
@@ -91,6 +93,8 @@ def codex_agent(agent_id: str, meta: dict, body: str) -> str:
         f"name = {json.dumps(agent_id)}",
         f"description = {json.dumps(meta['description'])}",
     ]
+    if "model" in meta["codex"]:
+        lines.append(f"model = {json.dumps(meta['codex']['model'])}")
     for key, value in meta["codex"].get("features", {}).items():
         lines.append(f"features.{key} = {json.dumps(value)}")
     lines.append(f"developer_instructions = '''\n{body}'''")

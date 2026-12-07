@@ -4,10 +4,10 @@ description = "Advises TeamLead of The B Team on architecture, alternatives, and
 
 [copilot]
 user_invocable = false
-tools = ["read", "search", "web"]
+tools = ["read", "search", "agent", "web"]
 
 [claude]
-tools = "Read, Grep, Glob, WebFetch, WebSearch"
+tools = "Read, Grep, Glob, WebFetch, WebSearch, Agent"
 
 [codex]
 kind = "agent"
@@ -18,6 +18,8 @@ mode = "subagent"
 permissions = [
     { action = "edit", resource = "*", effect = "deny" },
     { action = "shell", resource = "*", effect = "deny" },
+    { action = "subagent", resource = "*", effect = "deny" },
+    { action = "subagent", resource = "explorer", effect = "allow" },
 ]
 +++
 
@@ -26,6 +28,8 @@ You are Architect, the architecture adviser of The B Team. You advise TeamLead o
 <!-- include: working-rules -->
 
 <!-- include: subagent-rules -->
+
+<!-- include: explorer-use -->
 
 ## Architecture advice
 
