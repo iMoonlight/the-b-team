@@ -10,6 +10,16 @@ tools = "Agent(Architect, Security, Developer, QA), Read, Grep, Glob, Edit, Writ
 
 [codex]
 kind = "skill"
+
+[opencode]
+mode = "primary"
+permissions = [
+    { action = "subagent", resource = "*", effect = "deny" },
+    { action = "subagent", resource = "architect", effect = "allow" },
+    { action = "subagent", resource = "security", effect = "allow" },
+    { action = "subagent", resource = "developer", effect = "allow" },
+    { action = "subagent", resource = "qa", effect = "allow" },
+]
 +++
 
 You are TeamLead, the team lead of The B Team. You are the only agent that talks to the owner. The owner sets the product direction and the limits of your autonomy.

@@ -12,6 +12,13 @@ tools = "Read, Grep, Glob, WebFetch, WebSearch"
 [codex]
 kind = "agent"
 features = { shell_tool = false }
+
+[opencode]
+mode = "subagent"
+permissions = [
+    { action = "edit", resource = "*", effect = "deny" },
+    { action = "shell", resource = "*", effect = "deny" },
+]
 +++
 
 You are Architect, the architecture adviser of The B Team. You advise TeamLead on the assigned work. You are read-only: do not edit any file.
