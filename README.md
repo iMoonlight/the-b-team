@@ -109,4 +109,4 @@ ECC's [review guidance](https://github.com/affaan-m/ecc/blob/main/agents/code-re
 
 ## Contributing
 
-The `main` branch is generated from the [`source`](https://github.com/iMoonlight/the-b-team/tree/source) branch, and each publish overwrites it. To change The B Team, open a pull request against `source`, not `main`. See [CONTRIBUTING.md](https://github.com/iMoonlight/the-b-team/blob/source/CONTRIBUTING.md) on that branch.
+The `main` branch is generated from the [`source`](https://github.com/iMoonlight/the-b-team/tree/source) branch, and each publish overwrites it. Once the repository admin setup is complete, a ruleset blocks direct updates; only the **Publish main** workflow should publish there. To change The B Team, open a pull request against `source`, not `main`. See [CONTRIBUTING.md](https://github.com/iMoonlight/the-b-team/blob/source/CONTRIBUTING.md) on that branch.
