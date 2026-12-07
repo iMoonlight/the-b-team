@@ -5,6 +5,7 @@
 The B Team is a set of project agents for **GitHub Copilot**, **Claude Code**, **Codex**, and **OpenCode**. Its goal is to agree on the work with you first, then carry it out with minimal intervention.
 
 - **TeamLead** leads discovery, coordinates work, reviews changes, and communicates with you.
+- **Explorer** searches the codebase for TeamLead, Architect, Developer, and QA, and returns short findings with file locations. It is read-only and runs on a low-cost model where the tool allows it.
 - **Architect** advises TeamLead on architecture, alternatives, and technical risks. It is read-only.
 - **Security** advises TeamLead on security risks, mitigations, and focused security checks. It is read-only.
 - **Developer** plans and implements a bounded slice. TeamLead can invoke multiple developers for independent work.
@@ -27,12 +28,34 @@ In VS Code, use **Chat: Open Customizations** to inspect the Copilot agents. In 
 
 ### Differences between the tools
 
-- **Read-only advisers.** Copilot, Claude Code, and OpenCode enforce the tool limits in each agent file. OpenCode uses V2 `permissions` rules. Codex applies one sandbox to the whole session, so a Codex agent file cannot make an agent read-only. The Codex files turn off the shell for Architect and Security, but their read-only rule otherwise depends on the prompt.
+- **Read-only advisers.** Copilot, Claude Code, and OpenCode enforce the tool limits in each agent file. OpenCode uses V2 `permissions` rules. Codex applies one sandbox to the whole session, so a Codex agent file cannot make an agent read-only. The Codex files turn off the shell for Explorer, Architect, and Security, but their read-only rule otherwise depends on the prompt. In Claude Code and Copilot, Architect has the agent tool so that it can call Explorer. It could also start an agent that edits files, so there its read-only rule also depends on the prompt.
 - **Subagent context.** OpenCode runs subagents in child sessions with fresh context. Give a new Developer the approved plan and other needed context; it cannot see TeamLead's conversation.
-- **Models.** OpenCode agents inherit the selected session model unless an agent file pins a model. The B Team does not pin one.
+- **Calls to Explorer.** Architect, Developer, and QA can call Explorer themselves. Security cannot, so it stays read-only through its tools. Only OpenCode limits them to Explorer in the agent file. In Claude Code and Copilot, these agents get the agent tool, and only their prompt limits them to Explorer. In Codex, an agent file cannot limit which agents it starts. Claude Code and OpenCode document nested subagents. Copilot documents them only for the Local harness, where you must turn on `chat.subagents.allowInvocationsFromSubagents`. Codex does not document them. If an agent cannot call Explorer, it searches itself.
 - **Browser checks.** QA tests UI journeys only when a browser tool is available. Claude Code, Codex, and OpenCode need a browser MCP server for this.
 - **Claude agents in VS Code.** By default, VS Code also reads `.claude/agents/`. Then TeamLead appears twice in the agent list, and the helper agents appear too. `.vscode/settings.json` turns this off with `"chat.agentFilesLocations": { ".claude/agents": false }`. Keep this setting in projects made from the template.
 - **OpenCode agent files.** OpenCode reads these agents from `.opencode/agents/`. To make TeamLead the default instead of selecting it with **Tab**, set `default_agent` to `"teamlead"` in your OpenCode config.
+
+### Models
+
+TeamLead runs on the model of your session. Only Explorer sets its own model: `haiku` in Claude Code and `gpt-6-luna` in Codex. In Copilot and OpenCode, Explorer uses the session model. The other agents set no model. By default, Claude Code, Codex, and OpenCode then run them on the model of the agent that starts them, and Copilot uses the selected model.
+
+This table recommends a model tier for each role. Use it when you choose your session model or set a model in an agent file.
+
+| Role | Recommended tier | Reason |
+|---|---|---|
+| TeamLead | Strongest available | It leads discovery, planning, review, and integration. Its mistakes spread to every other role. |
+| Architect | Strong | Weak design advice costs more than the model saves. |
+| Security | Strong | A missed risk is expensive, and TeamLead consults Security only for sensitive work. |
+| Developer | Mid; strong for risky slices | It works on a bounded slice, and TeamLead reviews the result. |
+| QA | Mid | It runs checks and reports evidence. It does not design solutions. |
+| Explorer | Low-cost | It only searches and reports facts. TeamLead checks the findings that a risky decision depends on. |
+
+To set a model for an agent, add a `model` field to its file:
+
+- Claude Code: `.claude/agents/<Agent>.md`, for example `model: sonnet`.
+- Codex: `.codex/agents/<agent>.toml`, for example `model = "<model ID>"`.
+- Copilot: `.github/agents/<agent>.agent.md`. Use the model ID that the editor suggests when you type in the `model` field.
+- OpenCode: `.opencode/agents/<agent>.md`, for example `model: <provider>/<model ID>`.
 
 ## Changing the agents
 
