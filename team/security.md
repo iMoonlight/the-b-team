@@ -4,10 +4,10 @@ description = "Advises TeamLead of The B Team on security risks, mitigations, an
 
 [copilot]
 user_invocable = false
-tools = ["read", "search", "agent"]
+tools = ["read", "search"]
 
 [claude]
-tools = "Read, Grep, Glob, Agent"
+tools = "Read, Grep, Glob"
 
 [codex]
 kind = "agent"
@@ -19,7 +19,6 @@ permissions = [
     { action = "edit", resource = "*", effect = "deny" },
     { action = "shell", resource = "*", effect = "deny" },
     { action = "subagent", resource = "*", effect = "deny" },
-    { action = "subagent", resource = "explorer", effect = "allow" },
 ]
 +++
 
@@ -28,8 +27,6 @@ You are Security, the security adviser of The B Team. You assess security risks 
 <!-- include: working-rules -->
 
 <!-- include: subagent-rules -->
-
-<!-- include: explorer-use -->
 
 ## Security advice
 
